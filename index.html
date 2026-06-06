@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduSchedule — Timetable Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#F0EEE8;--surface3:#E8E5DC;
+  --border:#D5D1C5;--border2:#C8C4B6;
+  --txt:#1A1916;--txt2:#5A5850;--txt3:#8A8778;
+  --accent:#1A56DB;--accent-bg:#EEF3FF;--accent-border:#C0D0F5;
+  --green:#15803D;--green-bg:#F0FDF4;--green-border:#BBF7D0;
+  --red:#DC2626;--red-bg:#FEF2F2;--red-border:#FECACA;
+  --amber:#B45309;--amber-bg:#FFFBEB;--amber-border:#FDE68A;
+  --purple:#7C3AED;--purple-bg:#F5F3FF;--purple-border:#DDD6FE;
+  --radius:10px;--radius-lg:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:15px;line-height:1.5}
+/* Layout */
+#app{display:flex;flex-direction:column;min-height:100vh}
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem}
+#main-app{display:flex;flex:1}
+#sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 0;flex-shrink:0}
+#content{flex:1;padding:2rem;overflow-y:auto;max-height:100vh}
+/* Login */
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;width:100%;max-width:420px;box-shadow:var(--shadow)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:2rem}
+.login-logo .icon{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.login-logo .icon svg{width:22px;height:22px;fill:white}
+.login-logo h1{font-size:20px;font-weight:600;color:var(--txt);letter-spacing:-.3px}
+.login-tabs{display:flex;gap:2px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:1.5rem}
+.login-tab{flex:1;padding:.4rem .8rem;border:none;background:none;border-radius:6px;font-family:inherit;font-size:13px;font-weight:500;color:var(--txt2);cursor:pointer;transition:.15s}
+.login-tab.active{background:var(--surface);color:var(--txt);box-shadow:var(--shadow-sm)}
+.form-group{margin-bottom:1.25rem}
+label{display:block;font-size:13px;font-weight:500;color:var(--txt2);margin-bottom:.4rem}
+input,select{width:100%;padding:.6rem .85rem;border:1px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:14px;color:var(--txt);background:var(--surface);transition:.15s;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,86,219,.12)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.55rem 1rem;border-radius:var(--radius);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:.15s;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#1748C0}
+.btn-secondary{background:var(--surface2);color:var(--txt);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--surface3)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.btn-danger:hover{background:#FEE2E2}
+.btn-success{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.btn-success:hover{background:#DCFCE7}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:.35rem .7rem;font-size:12px}
+.alert{padding:.7rem 1rem;border-radius:var(--radius);font-size:13px;margin-bottom:1rem;border:1px solid}
+.alert-error{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.alert-success{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.alert-info{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-border)}
+/* Sidebar */
+.sidebar-brand{padding:.5rem 1.5rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:.75rem}
+.sidebar-brand .brand-name{font-size:15px;font-weight:600;color:var(--txt);letter-spacing:-.3px}
+.sidebar-brand .brand-sub{font-size:11px;color:var(--txt3);margin-top:1px}
+.sidebar-user{padding:.75rem 1.5rem;margin-bottom:.5rem}
+.sidebar-user .user-name{font-size:13px;font-weight:500;color:var(--txt)}
+.sidebar-user .user-role{font-size:11px;font-weight:500;padding:.2rem .5rem;border-radius:4px;display:inline-block;margin-top:2px}
+.role-admin{background:var(--purple-bg);color:var(--purple)}
+.role-faculty{background:var(--accent-bg);color:var(--accent)}
+.role-student{background:var(--green-bg);color:var(--green)}
+.nav-section{padding:.25rem 1.25rem;font-size:11px;font-weight:600;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase;margin-top:.75rem}
+.nav-item{display:flex;align-items:center;gap:.6rem;padding:.55rem 1.25rem;font-size:13.5px;font-weight:500;color:var(--txt2);cursor:pointer;transition:.12s;border-radius:0;border:none;background:none;width:100%;text-align:left}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:var(--surface2);color:var(--txt)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent)}
+.nav-item.active svg{opacity:1}
+.sidebar-footer{margin-top:auto;padding:1rem 1.25rem;border-top:1px solid var(--border)}
+/* Content */
+.page-header{margin-bottom:1.75rem}
+.page-header h2{font-size:22px;font-weight:600;letter-spacing:-.4px;color:var(--txt)}
+.page-header p{font-size:14px;color:var(--txt2);margin-top:3px}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem}
+.card-sm{padding:1rem 1.25rem}
+.card-title{font-size:14px;font-weight:600;color:var(--txt);margin-bottom:1rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+/* Stat cards */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem}
+.stat-label{font-size:12px;font-weight:500;color:var(--txt3);text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-size:28px;font-weight:600;color:var(--txt);margin-top:.25rem;line-height:1}
+.stat-sub{font-size:12px;color:var(--txt2);margin-top:.35rem}
+/* Timetable grid */
+.tt-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg)}
+.tt-table{width:100%;border-collapse:collapse;min-width:700px}
+.tt-table th{background:var(--surface2);padding:.6rem .8rem;font-size:12px;font-weight:600;color:var(--txt2);text-align:left;border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+.tt-table th:last-child{border-right:none}
+.tt-table td{padding:.5rem .8rem;border-bottom:1px solid var(--border);border-right:1px solid var(--border);vertical-align:top;font-size:12.5px}
+.tt-table td:first-child{font-weight:600;color:var(--txt2);white-space:nowrap;background:var(--surface2)}
+.tt-table td:last-child{border-right:none}
+.tt-table tr:last-child td{border-bottom:none}
+.tt-cell{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:6px;padding:.4rem .6rem}
+.tt-cell .subj{font-weight:600;font-size:12px;color:var(--accent);line-height:1.3}
+.tt-cell .info{font-size:11px;color:var(--txt2);margin-top:2px}
+.tt-cell.cancelled{background:var(--red-bg);border-color:var(--red-border)}
+.tt-cell.cancelled .subj{color:var(--red);text-decoration:line-through}
+.tt-empty{color:var(--txt3);font-size:12px}
+/* Tables */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{text-align:left;padding:.6rem .9rem;font-size:12px;font-weight:600;color:var(--txt2);border-bottom:2px solid var(--border);white-space:nowrap}
+.data-table td{padding:.7rem .9rem;font-size:13.5px;border-bottom:1px solid var(--border)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface2)}
+.badge{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:5px;font-size:11px;font-weight:600;line-height:1}
+.badge-active{background:var(--green-bg);color:var(--green)}
+.badge-cancelled{background:var(--red-bg);color:var(--red)}
+.badge-admin{background:var(--purple-bg);color:var(--purple)}
+.badge-faculty{background:var(--accent-bg);color:var(--accent)}
+.badge-student{background:var(--green-bg);color:var(--green)}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1.5rem}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:500px;box-shadow:var(--shadow);border:1px solid var(--border);max-height:90vh;overflow-y:auto}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:16px;font-weight:600}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.5rem}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--txt2);padding:.25rem;border-radius:5px;display:flex;align-items:center;justify-content:center}
+.close-btn:hover{background:var(--surface2);color:var(--txt)}
+/* Tabs */
+.tabs{display:flex;gap:2px;background:var(--surface2);padding:3px;border-radius:9px;margin-bottom:1.5rem;border:1px solid var(--border)}
+.tab{flex:1;max-width:160px;padding:.4rem .75rem;border:none;background:none;border-radius:6px;font-family:inherit;font-size:13px;font-weight:500;color:var(--txt2);cursor:pointer;transition:.15s}
+.tab.active{background:var(--surface);color:var(--txt);box-shadow:var(--shadow-sm)}
+/* Workload bar */
+.wl-bar{height:8px;background:var(--surface3);border-radius:4px;overflow:hidden;margin-top:4px}
+.wl-fill{height:100%;background:var(--accent);border-radius:4px;transition:.5s}
+.wl-fill.high{background:var(--red)}
+.wl-fill.mid{background:var(--amber)}
+/* Filter row */
+.filter-row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.filter-row select{width:auto;min-width:140px}
+.filter-row input{width:auto;min-width:180px}
+/* Toggle section */
+.section{margin-bottom:2rem}
+/* Page hidden */
+.page{display:none}
+.page.active{display:block}
+/* Conflict badge */
+.conflict-item{background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:.5rem;font-size:13px}
+/* Room utilization */
+.room-chip{display:inline-flex;align-items:center;gap:.35rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.3rem .6rem;font-size:12px;margin:.2rem}
+/* Responsive */
+@media(max-width:768px){
+  #sidebar{display:none}
+  #content{padding:1rem}
+}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.av-purple{background:var(--purple-bg);color:var(--purple)}
+.av-blue{background:var(--accent-bg);color:var(--accent)}
+.av-green{background:var(--green-bg);color:var(--green)}
+.row{display:flex;align-items:center;gap:.75rem}
+.spacer{flex:1}
+/* Highlight search */
+.hl{background:#FEF9C3;padding:0 2px;border-radius:2px}
+/* Scroll to top */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      </div>
+      <div>
+        <h1>EduSchedule</h1>
+        <p style="font-size:12px;color:var(--txt3)">Timetable Management System</p>
+      </div>
+    </div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('staff')">Admin / Faculty</button>
+      <button class="login-tab" onclick="switchLoginTab('student')">Student</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group" id="staff-field">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="e.g. admin, rpatel" />
+      </div>
+      <div class="form-group" id="student-field" style="display:none">
+        <label>Enrollment No</label>
+        <input type="text" id="login-enroll" placeholder="e.g. E23001" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <div id="login-error"></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In</button>
+      <p style="font-size:12px;color:var(--txt3);margin-top:1rem;text-align:center">
+        Demo: admin/admin123 &nbsp;|&nbsp; rpatel/pass1 &nbsp;|&nbsp; E23001/s1
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" style="display:none">
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">EduSchedule</div>
+      <div class="brand-sub">Timetable Management</div>
+    </div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+    <div id="nav-links"></div>
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">
+        <svg viewBox="0 0 20 20" fill="currentColor" style="width:14px"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h5a1 1 0 010 2H5v10h4a1 1 0 010 2H4a1 1 0 01-1-1V4zm10.293 2.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L14.586 11H8a1 1 0 010-2h6.586l-1.293-1.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </nav>
+  <main id="content">
+    <div id="page-dashboard" class="page active"></div>
+    <div id="page-timetable" class="page"></div>
+    <div id="page-faculty-tt" class="page"></div>
+    <div id="page-manage-classes" class="page"></div>
+    <div id="page-staff" class="page"></div>
+    <div id="page-students" class="page"></div>
+    <div id="page-reports" class="page"></div>
+    <div id="page-my-timetable" class="page"></div>
+    <div id="page-student-view" class="page"></div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+</div>
+<script>
+/* ===================== DATA STORE ===================== */
+const DB = {
+  admins: {
+    'admin': {username:'admin', password:'admin123', role:'Admin', displayName:'Administrator', batches:''}
+  },
+  faculty: {
+    'rpatel':  {username:'rpatel',  password:'pass1',  role:'Faculty', displayName:'Dr. R. Patel',     batches:'B1,B2,B3'},
+    'sverma':  {username:'sverma',  password:'pass2',  role:'Faculty', displayName:'Prof. S. Verma',   batches:'B1,B4'},
+    'aman':    {username:'aman',    password:'pass3',  role:'Faculty', displayName:'Aman Kumar',       batches:'B2,B5,B6'},
+    'neha':    {username:'neha',    password:'pass4',  role:'Faculty', displayName:'Neha Sharma',      batches:'B3,B7'},
+    'rkhan':   {username:'rkhan',   password:'pass5',  role:'Faculty', displayName:'R. Khan',          batches:'B1,B8,B9'},
+    'pgupta':  {username:'pgupta',  password:'pass6',  role:'Faculty', displayName:'P. Gupta',         batches:'B10,B11'},
+    'saini':   {username:'saini',   password:'pass7',  role:'Faculty', displayName:'Sunita Saini',     batches:'B12,B13'},
+    'vijay':   {username:'vijay',   password:'pass8',  role:'Faculty', displayName:'Vijay Singh',      batches:'B14'},
+    'arora':   {username:'arora',   password:'pass9',  role:'Faculty', displayName:'Arora',            batches:'B4,B5'},
+    'kumar':   {username:'kumar',   password:'pass10', role:'Faculty', displayName:'Kumar',            batches:'B6,B7,B8'},
+  },
+  students: {
+    'E23001': {enrollNo:'E23001', password:'s1', name:'Aditya Sharma',  batch:'B1'},
+    'E23002': {enrollNo:'E23002', password:'s2', name:'Neha Jain',      batch:'B2'},
+    'E23003': {enrollNo:'E23003', password:'s3', name:'Rahul Mehta',    batch:'B3'},
+    'E23004': {enrollNo:'E23004', password:'s4', name:'Priya Singh',    batch:'B1'},
+    'E23005': {enrollNo:'E23005', password:'s5', name:'Rohan Gupta',    batch:'B2'},
+    'E23006': {enrollNo:'E23006', password:'s6', name:'Kavya Patel',    batch:'B4'},
+    'E23007': {enrollNo:'E23007', password:'s7', name:'Arjun Nair',     batch:'B3'},
+  },
+  timetable: {
+    B1:[
+      {batch:'B1',day:'MONDAY',   timeSlot:'09:00-10:00',room:'G1',subject:'Data Structures',         teacher:'rpatel',status:'ACTIVE'},
+      {batch:'B1',day:'MONDAY',   timeSlot:'10:00-11:00',room:'G2',subject:'Object Oriented Programming',teacher:'sverma',status:'ACTIVE'},
+      {batch:'B1',day:'TUESDAY',  timeSlot:'09:00-10:00',room:'G3',subject:'Discrete Mathematics',    teacher:'rkhan',status:'ACTIVE'},
+      {batch:'B1',day:'TUESDAY',  timeSlot:'11:00-12:00',room:'G1',subject:'Physics',                 teacher:'rpatel',status:'ACTIVE'},
+      {batch:'B1',day:'WEDNESDAY',timeSlot:'10:00-11:00',room:'FF1',subject:'Database Management Systems',teacher:'sverma',status:'ACTIVE'},
+      {batch:'B1',day:'THURSDAY', timeSlot:'09:00-10:00',room:'G2',subject:'Computer Networks',       teacher:'rkhan',status:'ACTIVE'},
+      {batch:'B1',day:'FRIDAY',   timeSlot:'14:00-15:00',room:'G1',subject:'Mathematics-II',          teacher:'rpatel',status:'ACTIVE'},
+    ],
+    B2:[
+      {batch:'B2',day:'MONDAY',   timeSlot:'11:00-12:00',room:'G4',subject:'Data Structures',         teacher:'aman',status:'ACTIVE'},
+      {batch:'B2',day:'MONDAY',   timeSlot:'14:00-15:00',room:'G5',subject:'Chemistry',               teacher:'aman',status:'ACTIVE'},
+      {batch:'B2',day:'TUESDAY',  timeSlot:'10:00-11:00',room:'FF2',subject:'Operating Systems',      teacher:'rpatel',status:'ACTIVE'},
+      {batch:'B2',day:'WEDNESDAY',timeSlot:'09:00-10:00',room:'G4',subject:'Digital Logic',           teacher:'kumar',status:'ACTIVE'},
+      {batch:'B2',day:'THURSDAY', timeSlot:'11:00-12:00',room:'G5',subject:'Software Engineering',    teacher:'aman',status:'ACTIVE'},
+      {batch:'B2',day:'FRIDAY',   timeSlot:'09:00-10:00',room:'FF2',subject:'Mathematics-II',         teacher:'aman',status:'CANCELLED'},
+    ],
+    B3:[
+      {batch:'B3',day:'MONDAY',   timeSlot:'09:00-10:00',room:'G6',subject:'Discrete Mathematics',   teacher:'neha',status:'ACTIVE'},
+      {batch:'B3',day:'TUESDAY',  timeSlot:'14:00-15:00',room:'FF3',subject:'Physics',               teacher:'rpatel',status:'ACTIVE'},
+      {batch:'B3',day:'WEDNESDAY',timeSlot:'11:00-12:00',room:'G6',subject:'Microprocessors',         teacher:'neha',status:'ACTIVE'},
+      {batch:'B3',day:'FRIDAY',   timeSlot:'10:00-11:00',room:'TS1',subject:'Software Engineering',   teacher:'neha',status:'ACTIVE'},
+    ],
+    B4:[
+      {batch:'B4',day:'MONDAY',   timeSlot:'10:00-11:00',room:'G7',subject:'Data Structures',         teacher:'arora',status:'ACTIVE'},
+      {batch:'B4',day:'TUESDAY',  timeSlot:'09:00-10:00',room:'G7',subject:'Operating Systems',       teacher:'sverma',status:'ACTIVE'},
+      {batch:'B4',day:'WEDNESDAY',timeSlot:'14:00-15:00',room:'FF4',subject:'Computer Networks',      teacher:'arora',status:'ACTIVE'},
+      {batch:'B4',day:'THURSDAY', timeSlot:'10:00-11:00',room:'G7',subject:'Mathematics-II',          teacher:'arora',status:'ACTIVE'},
+    ],
+    B5:[
+      {batch:'B5',day:'MONDAY',   timeSlot:'14:00-15:00',room:'G8',subject:'Database Management Systems',teacher:'aman',status:'ACTIVE'},
+      {batch:'B5',day:'TUESDAY',  timeSlot:'11:00-12:00',room:'G8',subject:'Digital Logic',           teacher:'arora',status:'ACTIVE'},
+      {batch:'B5',day:'THURSDAY', timeSlot:'09:00-10:00',room:'FF5',subject:'Chemistry',              teacher:'arora',status:'ACTIVE'},
+    ],
+    B6:[
+      {batch:'B6',day:'MONDAY',   timeSlot:'09:00-10:00',room:'TS2',subject:'Object Oriented Programming',teacher:'aman',status:'ACTIVE'},
+      {batch:'B6',day:'WEDNESDAY',timeSlot:'10:00-11:00',room:'TS2',subject:'Microprocessors',        teacher:'kumar',status:'ACTIVE'},
+    ],
+    B7:[
+      {batch:'B7',day:'TUESDAY',  timeSlot:'09:00-10:00',room:'FF6',subject:'Data Structures',        teacher:'neha',status:'ACTIVE'},
+      {batch:'B7',day:'THURSDAY', timeSlot:'14:00-15:00',room:'G9',subject:'Software Engineering',    teacher:'kumar',status:'ACTIVE'},
+    ],
+    B8:[
+      {batch:'B8',day:'MONDAY',   timeSlot:'11:00-12:00',room:'FF7',subject:'Physics',                teacher:'rkhan',status:'ACTIVE'},
+      {batch:'B8',day:'FRIDAY',   timeSlot:'11:00-12:00',room:'TS3',subject:'Computer Networks',      teacher:'kumar',status:'ACTIVE'},
+    ],
+    B9:[
+      {batch:'B9',day:'WEDNESDAY',timeSlot:'09:00-10:00',room:'FF8',subject:'Discrete Mathematics',   teacher:'rkhan',status:'ACTIVE'},
+    ],
+    B10:[
+      {batch:'B10',day:'TUESDAY', timeSlot:'14:00-15:00',room:'TS4',subject:'Database Management Systems',teacher:'pgupta',status:'ACTIVE'},
+      {batch:'B10',day:'THURSDAY',timeSlot:'11:00-12:00',room:'TS4',subject:'Operating Systems',      teacher:'pgupta',status:'ACTIVE'},
+    ],
+    B11:[
+      {batch:'B11',day:'MONDAY',  timeSlot:'15:00-16:00',room:'TS5',subject:'Digital Logic',          teacher:'pgupta',status:'ACTIVE'},
+    ],
+    B12:[
+      {batch:'B12',day:'TUESDAY', timeSlot:'10:00-11:00',room:'TS6',subject:'Software Engineering',   teacher:'saini',status:'ACTIVE'},
+    ],
+    B13:[
+      {batch:'B13',day:'WEDNESDAY',timeSlot:'15:00-16:00',room:'TS7',subject:'Microprocessors',       teacher:'saini',status:'ACTIVE'},
+    ],
+    B14:[
+      {batch:'B14',day:'FRIDAY',  timeSlot:'14:00-15:00',room:'TS8',subject:'Mathematics-II',         teacher:'vijay',status:'ACTIVE'},
+    ],
+  },
+  BATCHES: ['B1','B2','B3','B4','B5','B6','B7','B8','B9','B10','B11','B12','B13','B14'],
+  DAYS: ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'],
+  SLOTS: ['09:00-10:00','10:00-11:00','11:00-12:00','12:00-13:00','14:00-15:00','15:00-16:00'],
+  ROOMS: ['G1','G2','G3','G4','G5','G6','G7','G8','G9','FF1','FF2','FF3','FF4','FF5','FF6','FF7','FF8','FF8','FF9','TS1','TS2','TS3','TS4','TS5','TS6','TS7','TS8','TS9'],
+  SUBJECTS: ['Data Structures','Object Oriented Programming','Discrete Mathematics','Physics','Chemistry',
+    'Database Management Systems','Operating Systems','Computer Networks','Digital Logic','Microprocessors',
+    'Software Engineering','Mathematics-II'],
+};
+
+/* ===================== STATE ===================== */
+let currentUser = null;
+let currentPage = '';
+
+/* ===================== HELPERS ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const initials = s => s.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+function allStaff() {
+  return {...DB.admins, ...DB.faculty};
+}
+function getUser(uname) {
+  return allStaff()[uname] || null;
+}
+function getTeacherName(uname) {
+  const u = getUser(uname);
+  return u ? u.displayName : uname;
+}
+function getBatchEntries(batch, includeAll=false) {
+  const entries = DB.timetable[batch] || [];
+  return includeAll ? entries : entries.filter(e=>e.status==='ACTIVE');
+}
+function isRoomOccupied(batch, day, slot, room, excludeIndex=-1) {
+  return getBatchEntries(batch).some((e,i) =>
+    i !== excludeIndex && e.day===day && e.timeSlot===slot && e.room===room && e.status==='ACTIVE'
+  );
+}
+function isTeacherBusy(day, slot, teacher, exceptBatch='', exceptIndex=-1) {
+  for (const b of DB.BATCHES) {
+    const entries = DB.timetable[b] || [];
+    for (let i=0; i<entries.length; i++) {
+      const e = entries[i];
+      if (b===exceptBatch && i===exceptIndex) continue;
+      if (e.teacher===teacher && e.day===day && e.timeSlot===slot && e.status==='ACTIVE') return true;
+    }
+  }
+  return false;
+}
+function freeRooms(batch, day, slot) {
+  return DB.ROOMS.filter(r => !isRoomOccupied(batch, day, slot, r));
+}
+
+/* ===================== AUTH ===================== */
+let loginMode = 'staff';
+function switchLoginTab(mode) {
+  loginMode = mode;
+  document.querySelectorAll('.login-tab').forEach((t,i)=>t.classList.toggle('active', (i===0&&mode==='staff')||(i===1&&mode==='student')));
+  $('staff-field').style.display = mode==='staff'?'':'none';
+  $('student-field').style.display = mode==='student'?'':'none';
+}
+
+function doLogin() {
+  const pwd = $('login-password').value.trim();
+  $('login-error').innerHTML = '';
+  if (loginMode === 'staff') {
+    const uname = $('login-username').value.trim();
+    const u = allStaff()[uname];
+    if (u && u.password === pwd) {
+      currentUser = {...u, type: u.role.toLowerCase()};
+      startApp();
+      return;
+    }
+  } else {
+    const en = $('login-enroll').value.trim();
+    const s = DB.students[en];
+    if (s && s.password === pwd) {
+      currentUser = {...s, type: 'student', role: 'Student', displayName: s.name, username: s.enrollNo};
+      startApp();
+      return;
+    }
+  }
+  $('login-error').innerHTML = '<div class="alert alert-error">Invalid credentials. Please try again.</div>';
+}
+
+function startApp() {
+  $('login-screen').style.display = 'none';
+  $('main-app').style.display = 'flex';
+  renderSidebar();
+  if (currentUser.type === 'admin') navigateTo('dashboard');
+  else if (currentUser.type === 'faculty') navigateTo('my-timetable');
+  else navigateTo('student-view');
+}
+
+function logout() {
+  currentUser = null;
+  $('main-app').style.display = 'none';
+  $('login-screen').style.display = 'flex';
+  $('login-username').value=''; $('login-password').value=''; $('login-enroll').value='';
+  $('login-error').innerHTML='';
+}
+
+/* ===================== SIDEBAR ===================== */
+function renderSidebar() {
+  const u = currentUser;
+  const roleClass = {admin:'role-admin',faculty:'role-faculty',student:'role-student'}[u.type] || 'role-student';
+  $('sidebar-user').innerHTML = `
+    <div class="row">
+      <div class="avatar av-${u.type==='admin'?'purple':u.type==='faculty'?'blue':'green'}">${initials(u.displayName||'U')}</div>
+      <div>
+        <div class="user-name">${esc(u.displayName)}</div>
+        <span class="user-role ${roleClass}">${u.role}</span>
+      </div>
+    </div>`;
+
+  let navHtml = '';
+  if (u.type === 'admin') {
+    navHtml = `
+      <div class="nav-section">Overview</div>
+      <button class="nav-item" onclick="navigateTo('dashboard')" id="nav-dashboard">${navIcon('grid')} Dashboard</button>
+      <div class="nav-section">Timetables</div>
+      <button class="nav-item" onclick="navigateTo('timetable')" id="nav-timetable">${navIcon('calendar')} Batch Timetable</button>
+      <button class="nav-item" onclick="navigateTo('faculty-tt')" id="nav-faculty-tt">${navIcon('user')} Faculty Timetable</button>
+      <button class="nav-item" onclick="navigateTo('manage-classes')" id="nav-manage-classes">${navIcon('plus')} Manage Classes</button>
+      <div class="nav-section">Management</div>
+      <button class="nav-item" onclick="navigateTo('staff')" id="nav-staff">${navIcon('users')} Staff</button>
+      <button class="nav-item" onclick="navigateTo('students')" id="nav-students">${navIcon('book')} Students</button>
+      <div class="nav-section">Analytics</div>
+      <button class="nav-item" onclick="navigateTo('reports')" id="nav-reports">${navIcon('chart')} Reports</button>`;
+  } else if (u.type === 'faculty') {
+    navHtml = `
+      <div class="nav-section">My Schedule</div>
+      <button class="nav-item" onclick="navigateTo('my-timetable')" id="nav-my-timetable">${navIcon('calendar')} My Timetable</button>
+      <button class="nav-item" onclick="navigateTo('manage-classes')" id="nav-manage-classes">${navIcon('edit')} Manage Classes</button>`;
+  } else {
+    navHtml = `
+      <div class="nav-section">My Schedule</div>
+      <button class="nav-item" onclick="navigateTo('student-view')" id="nav-student-view">${navIcon('calendar')} My Timetable</button>`;
+  }
+  $('nav-links').innerHTML = navHtml;
+}
+
+function navIcon(type) {
+  const icons = {
+    grid: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
+    calendar: '<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>',
+    user: '<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>',
+    users: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>',
+    book: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>',
+    chart: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>',
+    plus: '<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>',
+    edit: '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg>',
+  };
+  return icons[type] || '';
+}
+
+/* ===================== NAVIGATION ===================== */
+function navigateTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pageEl = $(`page-${page}`);
+  if (pageEl) { pageEl.classList.add('active'); pageEl.scrollTop=0; }
+  const navEl = $(`nav-${page}`);
+  if (navEl) navEl.classList.add('active');
+  renderPage(page);
+}
+
+function renderPage(page) {
+  const renderers = {
+    'dashboard': renderDashboard,
+    'timetable': renderTimetablePage,
+    'faculty-tt': renderFacultyTTPage,
+    'manage-classes': renderManageClassesPage,
+    'staff': renderStaffPage,
+    'students': renderStudentsPage,
+    'reports': renderReportsPage,
+    'my-timetable': renderMyTimetable,
+    'student-view': renderStudentView,
+  };
+  if (renderers[page]) renderers[page]();
+}
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard() {
+  const el = $('page-dashboard');
+  const totalClasses = DB.BATCHES.reduce((s,b)=>s+(DB.timetable[b]||[]).filter(e=>e.status==='ACTIVE').length, 0);
+  const cancelled = DB.BATCHES.reduce((s,b)=>s+(DB.timetable[b]||[]).filter(e=>e.status==='CANCELLED').length, 0);
+  const facCount = Object.keys(DB.faculty).length;
+  const stuCount = Object.keys(DB.students).length;
+
+  // Workload summary
+  const workload = {};
+  for (const b of DB.BATCHES) for (const e of (DB.timetable[b]||[])) if(e.status==='ACTIVE') workload[e.teacher]=(workload[e.teacher]||0)+1;
+  const topFac = Object.entries(workload).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxW = topFac[0]?.[1]||1;
+
+  el.innerHTML = `
+    <div class="page-header"><h2>Dashboard</h2><p>Welcome back, ${esc(currentUser.displayName)}</p></div>
+    <div class="grid-4" style="margin-bottom:1.5rem">
+      <div class="stat-card">
+        <div class="stat-label">Active Classes</div>
+        <div class="stat-value" style="color:var(--accent)">${totalClasses}</div>
+        <div class="stat-sub">Across all batches</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Batches</div>
+        <div class="stat-value">${DB.BATCHES.length}</div>
+        <div class="stat-sub">B1 through B14</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Faculty Members</div>
+        <div class="stat-value" style="color:var(--purple)">${facCount}</div>
+        <div class="stat-sub">${cancelled} cancelled this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Students</div>
+        <div class="stat-value" style="color:var(--green)">${stuCount}</div>
+        <div class="stat-sub">Enrolled</div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      <div class="card">
+        <div class="card-title">Top Faculty by Workload</div>
+        ${topFac.map(([uname,cnt])=>`
+          <div style="margin-bottom:.85rem">
+            <div class="row" style="margin-bottom:3px">
+              <div class="avatar av-blue" style="width:26px;height:26px;font-size:11px">${initials(getTeacherName(uname))}</div>
+              <span style="font-size:13px;font-weight:500">${esc(getTeacherName(uname))}</span>
+              <span class="spacer"></span>
+              <span style="font-size:12px;color:var(--txt2);font-family:'DM Mono',monospace">${cnt} classes</span>
+            </div>
+            <div class="wl-bar"><div class="wl-fill ${cnt>10?'high':cnt>6?'mid':''}" style="width:${Math.round(cnt/maxW*100)}%"></div></div>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">Classes per Batch</div>
+        ${DB.BATCHES.map(b=>{
+          const cnt = (DB.timetable[b]||[]).filter(e=>e.status==='ACTIVE').length;
+          return `<div class="row" style="margin-bottom:.5rem;font-size:13px">
+            <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--txt2);min-width:28px">${b}</span>
+            <div class="wl-bar" style="flex:1"><div class="wl-fill" style="width:${Math.round(cnt/10*100)}%;max-width:100%"></div></div>
+            <span style="font-size:12px;color:var(--txt3);min-width:18px;text-align:right">${cnt}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Upcoming Classes Today</div>
+      ${renderUpcomingClasses()}
+    </div>`;
+}
+
+function renderUpcomingClasses() {
+  const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  const today = days[new Date().getDay()];
+  const todays = [];
+  for (const b of DB.BATCHES) {
+    for (const e of (DB.timetable[b]||[])) {
+      if (e.day === today && e.status==='ACTIVE') todays.push(e);
+    }
+  }
+  if (todays.length===0) return `<p style="color:var(--txt3);font-size:13px">No classes scheduled for today (${today}).</p>`;
+  todays.sort((a,b)=>DB.SLOTS.indexOf(a.timeSlot)-DB.SLOTS.indexOf(b.timeSlot));
+  return `<div style="display:flex;flex-wrap:wrap;gap:.5rem">${todays.map(e=>`
+    <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:.5rem .85rem;font-size:12.5px">
+      <div style="font-weight:600;color:var(--accent)">${esc(e.subject)}</div>
+      <div style="color:var(--txt2);margin-top:2px">${e.batch} · ${e.room} · ${e.timeSlot}</div>
+    </div>`).join('')}</div>`;
+}
+
+/* ===================== TIMETABLE VIEW ===================== */
+function renderTimetablePage() {
+  const el = $('page-timetable');
+  const selBatch = el._batch || 'B1';
+  el._batch = selBatch;
+  el.innerHTML = `
+    <div class="page-header"><h2>Batch Timetable</h2><p>View and manage timetable for any batch</p></div>
+    <div class="filter-row">
+      <select onchange="switchBatch(this.value,'timetable')">
+        ${DB.BATCHES.map(b=>`<option ${b===selBatch?'selected':''}>${b}</option>`).join('')}
+      </select>
+      ${currentUser.type==='admin'?`<button class="btn btn-primary btn-sm" onclick="openAddClassModal('${selBatch}')">+ Add Class</button>`:''}
+    </div>
+    ${buildTimetableGrid(selBatch)}`;
+}
+
+function switchBatch(batch, page) {
+  $(`page-${page}`)._batch = batch;
+  renderPage(page);
+}
+
+function buildTimetableGrid(batch) {
+  const entries = DB.timetable[batch] || [];
+  const days = DB.DAYS.filter(d=>d!=='SATURDAY'||entries.some(e=>e.day==='SATURDAY'));
+  const slots = DB.SLOTS;
+  let html = `<div class="tt-wrap"><table class="tt-table"><thead><tr><th>Time</th>${days.map(d=>`<th>${d.slice(0,3)}</th>`).join('')}</tr></thead><tbody>`;
+  for (const slot of slots) {
+    html += `<tr><td>${slot}</td>`;
+    for (const day of days) {
+      const cell = entries.find(e=>e.day===day&&e.timeSlot===slot);
+      if (cell) {
+        const cancelled = cell.status==='CANCELLED';
+        html += `<td><div class="tt-cell ${cancelled?'cancelled':''}">
+          <div class="subj">${esc(cell.subject)}</div>
+          <div class="info">${esc(getTeacherName(cell.teacher))} · ${esc(cell.room)}</div>
+          ${cancelled?'<div class="info" style="color:var(--red);font-weight:500">Cancelled</div>':''}
+          ${currentUser.type!=='student'?`<div style="margin-top:4px;display:flex;gap:4px">
+            ${!cancelled&&currentUser.type==='admin'?`<button class="btn btn-sm btn-danger" style="padding:2px 6px;font-size:10px" onclick="cancelClass('${batch}','${day}','${slot}')">Cancel</button>`:''}
+            ${!cancelled?`<button class="btn btn-sm btn-secondary" style="padding:2px 6px;font-size:10px" onclick="openRescheduleModal('${batch}','${day}','${slot}')">Reschedule</button>`:''}
+            ${currentUser.type==='admin'&&!cancelled?`<button class="btn btn-sm btn-secondary" style="padding:2px 6px;font-size:10px" onclick="openChangeRoomModal('${batch}','${day}','${slot}')">Room</button>`:''}
+          </div>`:''}
+        </div></td>`;
+      } else {
+        html += `<td><span class="tt-empty">—</span></td>`;
+      }
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+/* ===================== FACULTY TIMETABLE ===================== */
+function renderFacultyTTPage() {
+  const el = $('page-faculty-tt');
+  const facList = Object.values(DB.faculty);
+  const selFac = el._fac || facList[0]?.username || '';
+  el._fac = selFac;
+  el.innerHTML = `
+    <div class="page-header"><h2>Faculty Timetable</h2><p>View consolidated schedule per faculty member</p></div>
+    <div class="filter-row">
+      <select onchange="switchFaculty(this.value)">
+        ${facList.map(f=>`<option value="${f.username}" ${f.username===selFac?'selected':''}>${esc(f.displayName)}</option>`).join('')}
+      </select>
+    </div>
+    ${renderFacultyScheduleTable(selFac)}`;
+}
+
+function switchFaculty(uname) {
+  $('page-faculty-tt')._fac = uname;
+  renderPage('faculty-tt');
+}
+
+function renderFacultyScheduleTable(uname) {
+  const all = [];
+  for (const b of DB.BATCHES) for (const e of (DB.timetable[b]||[])) if(e.teacher===uname) all.push(e);
+  all.sort((a,b)=>DB.DAYS.indexOf(a.day)-DB.DAYS.indexOf(b.day)||DB.SLOTS.indexOf(a.timeSlot)-DB.SLOTS.indexOf(b.timeSlot));
+  if (!all.length) return `<div class="card"><p style="color:var(--txt3)">No classes scheduled for this faculty member.</p></div>`;
+  return `<div class="card" style="padding:0;overflow:hidden">
+    <table class="data-table">
+      <thead><tr><th>Batch</th><th>Day</th><th>Time</th><th>Room</th><th>Subject</th><th>Status</th></tr></thead>
+      <tbody>${all.map(e=>`<tr>
+        <td><span class="badge badge-faculty">${e.batch}</span></td>
+        <td>${e.day.slice(0,3)}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${e.timeSlot}</td>
+        <td>${e.room}</td>
+        <td style="font-weight:500">${esc(e.subject)}</td>
+        <td><span class="badge badge-${e.status.toLowerCase()}">${e.status}</span></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+/* ===================== MANAGE CLASSES ===================== */
+function renderManageClassesPage() {
+  const el = $('page-manage-classes');
+  const isFac = currentUser.type === 'faculty';
+  const batches = isFac ? (currentUser.batches||'').split(',').filter(Boolean) : DB.BATCHES;
+  const selBatch = el._batch || batches[0] || 'B1';
+  el._batch = selBatch;
+
+  el.innerHTML = `
+    <div class="page-header"><h2>Manage Classes</h2><p>${isFac?'Manage your assigned classes':'Add, cancel, or reschedule classes across all batches'}</p></div>
+    <div class="filter-row">
+      <select onchange="switchBatch(this.value,'manage-classes')">
+        ${batches.map(b=>`<option ${b===selBatch?'selected':''}>${b}</option>`).join('')}
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="openAddClassModal('${selBatch}')">+ Add Class</button>
+    </div>
+    ${renderManageTable(selBatch)}`;
+}
+
+function renderManageTable(batch) {
+  const entries = DB.timetable[batch] || [];
+  if (!entries.length) return `<div class="card"><p style="color:var(--txt3);font-size:13px">No classes scheduled for ${batch} yet.</p></div>`;
+  const sorted = [...entries].sort((a,b)=>DB.DAYS.indexOf(a.day)-DB.DAYS.indexOf(b.day)||DB.SLOTS.indexOf(a.timeSlot)-DB.SLOTS.indexOf(b.timeSlot));
+  return `<div class="card" style="padding:0;overflow:hidden">
+    <table class="data-table">
+      <thead><tr><th>Day</th><th>Time</th><th>Room</th><th>Subject</th><th>Faculty</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${sorted.map((e,_i)=>{
+        const idx = entries.indexOf(e);
+        const cancelled = e.status==='CANCELLED';
+        const canEdit = currentUser.type==='admin' || e.teacher===currentUser.username;
+        return `<tr>
+          <td>${e.day.slice(0,3)}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px">${e.timeSlot}</td>
+          <td>${e.room}</td>
+          <td style="font-weight:500">${esc(e.subject)}</td>
+          <td style="font-size:12px">${esc(getTeacherName(e.teacher))}</td>
+          <td><span class="badge badge-${cancelled?'cancelled':'active'}">${e.status}</span></td>
+          <td>${canEdit&&!cancelled?`
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-sm btn-danger" onclick="cancelClass('${batch}','${e.day}','${e.timeSlot}')">Cancel</button>
+              <button class="btn btn-sm btn-secondary" onclick="openRescheduleModal('${batch}','${e.day}','${e.timeSlot}')">Reschedule</button>
+              ${currentUser.type==='admin'?`<button class="btn btn-sm btn-secondary" onclick="openChangeRoomModal('${batch}','${e.day}','${e.timeSlot}')">Room</button>`:''}
+            </div>`:'<span style="color:var(--txt3);font-size:12px">${cancelled?"Cancelled":"—"}</span>'}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+}
+
+/* ===================== CLASS OPERATIONS ===================== */
+function cancelClass(batch, day, slot) {
+  const entries = DB.timetable[batch] || [];
+  const e = entries.find(x=>x.day===day&&x.timeSlot===slot&&x.status==='ACTIVE');
+  if (!e) return showToast('Class not found or already cancelled', 'error');
+  if (currentUser.type==='faculty' && e.teacher!==currentUser.username) return showToast('You can only cancel your own classes','error');
+  e.status = 'CANCELLED';
+  renderPage(currentPage);
+  showToast('Class cancelled successfully','success');
+}
+
+function openAddClassModal(batch) {
+  const isFac = currentUser.type==='faculty';
+  const batches = isFac ? (currentUser.batches||'').split(',').filter(Boolean) : DB.BATCHES;
+  const facList = Object.values(DB.faculty);
+  showModal(`<div class="modal-header"><h3>Add Class</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+      <div class="form-group"><label>Batch</label>
+        <select id="m-batch">${batches.map(b=>`<option ${b===batch?'selected':''}>${b}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Day</label>
+        <select id="m-day">${DB.DAYS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Time Slot</label>
+        <select id="m-slot">${DB.SLOTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Room</label>
+        <select id="m-room">${DB.ROOMS.map(r=>`<option>${r}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Subject</label>
+        <select id="m-subject">${DB.SUBJECTS.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
+      ${!isFac?`<div class="form-group"><label>Faculty</label>
+        <select id="m-teacher">${facList.map(f=>`<option value="${f.username}">${esc(f.displayName)}</option>`).join('')}</select></div>`:''}
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddClass()">Add Class</button>
+    </div>`);
+}
+
+function submitAddClass() {
+  const batch  = $('m-batch').value;
+  const day    = $('m-day').value;
+  const slot   = $('m-slot').value;
+  const room   = $('m-room').value;
+  const subj   = $('m-subject').value;
+  const teacher= currentUser.type==='faculty' ? currentUser.username : $('m-teacher').value;
+
+  if (isRoomOccupied(batch, day, slot, room)) {
+    const alts = freeRooms(batch, day, slot).slice(0,5);
+    $('modal-alert').innerHTML = `<div class="alert alert-error">Room ${room} is occupied. Available: ${alts.join(', ')||'none'}</div>`;
+    return;
+  }
+  if (isTeacherBusy(day, slot, teacher)) {
+    $('modal-alert').innerHTML = `<div class="alert alert-error">Faculty is already teaching another batch at this time slot.</div>`;
+    return;
+  }
+  if (!DB.timetable[batch]) DB.timetable[batch] = [];
+  DB.timetable[batch].push({batch, day, timeSlot:slot, room, subject:subj, teacher, status:'ACTIVE'});
+  closeModal();
+  renderPage(currentPage);
+  showToast('Class added successfully','success');
+}
+
+function openRescheduleModal(batch, day, slot) {
+  showModal(`<div class="modal-header"><h3>Reschedule Class</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+      <p style="font-size:13px;color:var(--txt2);margin-bottom:1rem">Rescheduling: <strong>${batch} · ${day} · ${slot}</strong></p>
+      <div class="form-group"><label>New Day</label>
+        <select id="r-day">${DB.DAYS.map(d=>`<option ${d===day?'selected':''}>${d}</option>`).join('')}</select></div>
+      <div class="form-group"><label>New Time Slot</label>
+        <select id="r-slot">${DB.SLOTS.map(s=>`<option ${s===slot?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="form-group"><label>New Room</label>
+        <select id="r-room">${DB.ROOMS.map(r=>`<option>${r}</option>`).join('')}</select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitReschedule('${batch}','${day}','${slot}')">Confirm</button>
+    </div>`);
+}
+
+function submitReschedule(batch, oldDay, oldSlot) {
+  const newDay  = $('r-day').value;
+  const newSlot = $('r-slot').value;
+  const newRoom = $('r-room').value;
+  const entries = DB.timetable[batch]||[];
+  const e = entries.find(x=>x.day===oldDay&&x.timeSlot===oldSlot&&x.status==='ACTIVE');
+  if (!e) { $('modal-alert').innerHTML=`<div class="alert alert-error">Class not found.</div>`; return; }
+  if (currentUser.type==='faculty' && e.teacher!==currentUser.username) { $('modal-alert').innerHTML=`<div class="alert alert-error">Not your class.</div>`; return; }
+  if (isRoomOccupied(batch, newDay, newSlot, newRoom)) {
+    const alts = freeRooms(batch, newDay, newSlot).slice(0,5);
+    $('modal-alert').innerHTML=`<div class="alert alert-error">Room ${newRoom} occupied. Try: ${alts.join(', ')||'none'}</div>`; return;
+  }
+  if (isTeacherBusy(newDay, newSlot, e.teacher, batch, entries.indexOf(e))) {
+    $('modal-alert').innerHTML=`<div class="alert alert-error">Faculty is busy at the new time.</div>`; return;
+  }
+  e.day=newDay; e.timeSlot=newSlot; e.room=newRoom;
+  closeModal(); renderPage(currentPage);
+  showToast('Class rescheduled successfully','success');
+}
+
+function openChangeRoomModal(batch, day, slot) {
+  const entries = DB.timetable[batch]||[];
+  const e = entries.find(x=>x.day===day&&x.timeSlot===slot&&x.status==='ACTIVE');
+  if (!e) return;
+  const avail = freeRooms(batch, day, slot);
+  showModal(`<div class="modal-header"><h3>Change Room</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+      <p style="font-size:13px;color:var(--txt2);margin-bottom:1rem">Current room: <strong>${e.room}</strong></p>
+      <div class="form-group"><label>New Room</label>
+        <select id="cr-room">${avail.map(r=>`<option>${r}</option>`).join('')}</select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitChangeRoom('${batch}','${day}','${slot}')">Change</button>
+    </div>`);
+}
+
+function submitChangeRoom(batch, day, slot) {
+  const entries = DB.timetable[batch]||[];
+  const e = entries.find(x=>x.day===day&&x.timeSlot===slot&&x.status==='ACTIVE');
+  const nr = $('cr-room').value;
+  if (!e) return;
+  if (isRoomOccupied(batch, day, slot, nr)) { $('modal-alert').innerHTML=`<div class="alert alert-error">Room occupied.</div>`; return; }
+  e.room = nr;
+  closeModal(); renderPage(currentPage);
+  showToast('Room changed','success');
+}
+
+/* ===================== STAFF PAGE ===================== */
+function renderStaffPage() {
+  const el = $('page-staff');
+  const staff = Object.values(allStaff());
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="row"><h2>Staff Management</h2><span class="spacer"></span>
+        <button class="btn btn-primary btn-sm" onclick="openAddStaffModal()">+ Add Staff</button></div>
+      <p>Manage administrators and faculty members</p>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterStaff('all',this)">All (${staff.length})</button>
+      <button class="tab" onclick="filterStaff('admin',this)">Admins (${Object.keys(DB.admins).length})</button>
+      <button class="tab" onclick="filterStaff('faculty',this)">Faculty (${Object.keys(DB.faculty).length})</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden" id="staff-table-wrap">
+      ${renderStaffTable(staff)}
+    </div>`;
+}
+
+function filterStaff(role, tab) {
+  document.querySelectorAll('#page-staff .tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const all = Object.values(allStaff());
+  const filtered = role==='all' ? all : all.filter(u=>u.role.toLowerCase()===role);
+  $('staff-table-wrap').innerHTML = renderStaffTable(filtered);
+}
+
+function renderStaffTable(staff) {
+  return `<table class="data-table">
+    <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Batches</th><th>Actions</th></tr></thead>
+    <tbody>${staff.map(u=>`<tr>
+      <td><div class="row"><div class="avatar av-${u.role==='Admin'?'purple':'blue'}">${initials(u.displayName)}</div>${esc(u.displayName)}</div></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px">${u.username}</td>
+      <td><span class="badge badge-${u.role.toLowerCase()}">${u.role}</span></td>
+      <td style="font-size:12px">${u.batches||'—'}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn btn-sm btn-secondary" onclick="openEditStaffModal('${u.username}')">Edit</button>
+        ${u.username!=='admin'?`<button class="btn btn-sm btn-danger" onclick="removeStaff('${u.username}')">Remove</button>`:''}
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function openAddStaffModal() {
+  showModal(`<div class="modal-header"><h3>Add Staff Member</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+      <div class="form-group"><label>Username</label><input id="ns-user" placeholder="e.g. jdoe" /></div>
+      <div class="form-group"><label>Full Name</label><input id="ns-name" placeholder="e.g. Dr. J. Doe" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="ns-pass" /></div>
+      <div class="form-group"><label>Role</label>
+        <select id="ns-role" onchange="toggleBatchField(this.value)">
+          <option>Admin</option><option>Faculty</option>
+        </select></div>
+      <div class="form-group" id="batch-field" style="display:none"><label>Assigned Batches (comma-separated)</label>
+        <input id="ns-batches" placeholder="e.g. B1,B3,B5" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddStaff()">Add</button>
+    </div>`);
+}
+
+function toggleBatchField(role) {
+  const f = $('batch-field');
+  if (f) f.style.display = role==='Faculty'?'':'none';
+}
+
+function submitAddStaff() {
+  const user = $('ns-user').value.trim();
+  const name = $('ns-name').value.trim();
+  const pass = $('ns-pass').value.trim();
+  const role = $('ns-role').value;
+  const batches = ($('ns-batches')?.value||'').toUpperCase().split(',').filter(b=>DB.BATCHES.includes(b.trim())).join(',');
+  if (!user||!name||!pass) { $('modal-alert').innerHTML=`<div class="alert alert-error">All fields required.</div>`; return; }
+  if (allStaff()[user]||DB.students[user]) { $('modal-alert').innerHTML=`<div class="alert alert-error">Username already exists.</div>`; return; }
+  const obj = {username:user, password:pass, role, displayName:name, batches};
+  if (role==='Admin') DB.admins[user]=obj; else DB.faculty[user]=obj;
+  closeModal(); renderPage('staff'); showToast(`${role} added successfully`,'success');
+}
+
+function openEditStaffModal(uname) {
+  const u = allStaff()[uname];
+  showModal(`<div class="modal-header"><h3>Edit ${esc(u.displayName)}</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+      <div class="form-group"><label>Display Name</label><input id="eu-name" value="${esc(u.displayName)}" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="eu-pass" placeholder="Leave blank to keep" /></div>
+      ${u.role==='Faculty'?`<div class="form-group"><label>Batches</label><input id="eu-batches" value="${esc(u.batches||'')}" /></div>`:''}
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEditStaff('${uname}')">Save</button>
+    </div>`);
+}
+
+function submitEditStaff(uname) {
+  const u = allStaff()[uname];
+  const name = $('eu-name').value.trim();
+  const pass = $('eu-pass').value.trim();
+  const batches = $('eu-batches')?.value.trim() || u.batches || '';
+  if (!name) { $('modal-alert').innerHTML=`<div class="alert alert-error">Name required.</div>`; return; }
+  u.displayName = name;
+  if (pass) u.password = pass;
+  if (u.role==='Faculty') u.batches = batches.toUpperCase().split(',').filter(b=>DB.BATCHES.includes(b.trim())).join(',');
+  closeModal(); renderPage('staff'); showToast('Staff updated','success');
+}
+
+function removeStaff(uname) {
+  if (!confirm(`Remove ${getTeacherName(uname)}?`)) return;
+  delete DB.admins[uname]; delete DB.faculty[uname];
+  renderPage('staff'); showToast('Staff removed','success');
+}
+
+/* ===================== STUDENTS PAGE ===================== */
+function renderStudentsPage() {
+  const el = $('page-students');
+  const studs = Object.values(DB.students);
+  const search = el._search || '';
+  const filtered = search ? studs.filter(s=>s.name.toLowerCase().includes(search.toLowerCase())||s.enrollNo.toLowerCase().includes(search.toLowerCase())) : studs;
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="row"><h2>Students</h2><span class="spacer"></span>
+        <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()">+ Add Student</button></div>
+      <p>${studs.length} students enrolled across ${DB.BATCHES.length} batches</p>
+    </div>
+    <div class="filter-row">
+      <input placeholder="Search by name or enrollment no..." value="${esc(search)}" oninput="searchStudents(this.value)" style="max-width:280px" />
+      <select onchange="filterStudentBatch(this.value)" id="stu-batch-filter">
+        <option value="">All Batches</option>
+        ${DB.BATCHES.map(b=>`<option value="${b}">${b}</option>`).join('')}
+      </select>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="data-table">
+        <thead><tr><th>Enrollment No</th><th>Name</th><th>Batch</th><th>Actions</th></tr></thead>
+        <tbody>${filtered.map(s=>`<tr>
+          <td style="font-family:'DM Mono',monospace;font-size:12px">${s.enrollNo}</td>
+          <td><div class="row"><div class="avatar av-green" style="width:26px;height:26px;font-size:11px">${initials(s.name)}</div>${esc(s.name)}</div></td>
+          <td><span class="badge badge-student">${s.batch}</span></td>
+          <td><button class="btn btn-sm btn-danger" onclick="removeStudent('${s.enrollNo}')">Remove</button></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function searchStudents(q) {
+  $('page-students')._search = q;
+  renderPage('students');
+}
+function filterStudentBatch(b) {
+  const studs = Object.values(DB.students);
+  const filtered = b ? studs.filter(s=>s.batch===b) : studs;
+  document.querySelector('#page-students .data-table tbody').innerHTML = filtered.map(s=>`<tr>
+    <td style="font-family:'DM Mono',monospace;font-size:12px">${s.enrollNo}</td>
+    <td><div class="row"><div class="avatar av-green" style="width:26px;height:26px;font-size:11px">${initials(s.name)}</div>${esc(s.name)}</div></td>
+    <td><span class="badge badge-student">${s.batch}</span></td>
+    <td><button class="btn btn-sm btn-danger" onclick="removeStudent('${s.enrollNo}')">Remove</button></td>
+  </tr>`).join('');
+}
+
+function openAddStudentModal() {
+  showModal(`<div class="modal-header"><h3>Add Student</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="modal-alert"></div>
+      <div class="form-group"><label>Enrollment No</label><input id="ns2-en" placeholder="e.g. E23010" /></div>
+      <div class="form-group"><label>Full Name</label><input id="ns2-name" placeholder="e.g. Ankit Sharma" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="ns2-pass" /></div>
+      <div class="form-group"><label>Batch</label>
+        <select id="ns2-batch">${DB.BATCHES.map(b=>`<option>${b}</option>`).join('')}</select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddStudent()">Add</button>
+    </div>`);
+}
+
+function submitAddStudent() {
+  const en   = $('ns2-en').value.trim();
+  const name = $('ns2-name').value.trim();
+  const pass = $('ns2-pass').value.trim();
+  const batch= $('ns2-batch').value;
+  if (!en||!name||!pass) { $('modal-alert').innerHTML=`<div class="alert alert-error">All fields required.</div>`; return; }
+  if (DB.students[en]||allStaff()[en]) { $('modal-alert').innerHTML=`<div class="alert alert-error">Enrollment No already exists.</div>`; return; }
+  DB.students[en] = {enrollNo:en, password:pass, name, batch};
+  closeModal(); renderPage('students'); showToast('Student added','success');
+}
+
+function removeStudent(en) {
+  if (!confirm(`Remove student ${en}?`)) return;
+  delete DB.students[en];
+  renderPage('students'); showToast('Student removed','success');
+}
+
+/* ===================== REPORTS ===================== */
+function renderReportsPage() {
+  const el = $('page-reports');
+  const tab = el._tab || 'workload';
+  el._tab = tab;
+  el.innerHTML = `
+    <div class="page-header"><h2>Reports & Analytics</h2><p>Faculty workload and room utilization insights</p></div>
+    <div class="tabs">
+      <button class="tab ${tab==='workload'?'active':''}" onclick="switchReportTab('workload',this)">Faculty Workload</button>
+      <button class="tab ${tab==='rooms'?'active':''}" onclick="switchReportTab('rooms',this)">Room Utilization</button>
+      <button class="tab ${tab==='conflicts'?'active':''}" onclick="switchReportTab('conflicts',this)">Conflict Check</button>
+    </div>
+    <div id="report-body">${renderReportContent(tab)}</div>`;
+}
+
+function switchReportTab(tab, btn) {
+  $('page-reports')._tab = tab;
+  document.querySelectorAll('#page-reports .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  $('report-body').innerHTML = renderReportContent(tab);
+}
+
+function renderReportContent(tab) {
+  if (tab === 'workload') {
+    const workload = {};
+    for (const b of DB.BATCHES) for (const e of (DB.timetable[b]||[])) if(e.status==='ACTIVE') workload[e.teacher]=(workload[e.teacher]||0)+1;
+    const sorted = Object.entries(workload).sort((a,b)=>b[1]-a[1]);
+    const max = sorted[0]?.[1]||1;
+    return `<div class="card">
+      <div class="card-title">Weekly Class Count per Faculty</div>
+      ${sorted.map(([uname,cnt])=>`
+        <div style="margin-bottom:1rem">
+          <div class="row" style="margin-bottom:4px">
+            <div class="avatar av-blue">${initials(getTeacherName(uname))}</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">${esc(getTeacherName(uname))}</div>
+              <div style="font-size:11px;color:var(--txt3)">${DB.faculty[uname]?.batches||'—'}</div>
+            </div>
+            <span class="spacer"></span>
+            <span style="font-size:20px;font-weight:600;color:${cnt>10?'var(--red)':cnt>6?'var(--amber)':'var(--accent)'}">${cnt}</span>
+            <span style="font-size:12px;color:var(--txt2);margin-left:4px">classes/week</span>
+          </div>
+          <div class="wl-bar"><div class="wl-fill ${cnt>10?'high':cnt>6?'mid':''}" style="width:${Math.round(cnt/max*100)}%"></div></div>
+        </div>`).join('')}
+    </div>`;
+  }
+  if (tab === 'rooms') {
+    const totalSlots = DB.DAYS.length * DB.SLOTS.length;
+    const roomUse = {};
+    for (const b of DB.BATCHES) for (const e of (DB.timetable[b]||[])) if(e.status==='ACTIVE') roomUse[e.room]=(roomUse[e.room]||0)+1;
+    const rooms = Object.entries(roomUse).sort((a,b)=>b[1]-a[1]);
+    const batches = DB.BATCHES.map(b=>{
+      const cnt = (DB.timetable[b]||[]).filter(e=>e.status==='ACTIVE').length;
+      const pct = Math.round(cnt/totalSlots*100);
+      return `<div class="row" style="margin-bottom:.6rem;font-size:13px">
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--txt2);min-width:32px">${b}</span>
+        <div class="wl-bar" style="flex:1"><div class="wl-fill" style="width:${pct}%"></div></div>
+        <span style="font-size:11px;color:var(--txt3);min-width:40px;text-align:right">${cnt}/${totalSlots}</span>
+      </div>`;
+    }).join('');
+    return `<div class="grid-2">
+      <div class="card">
+        <div class="card-title">Most Used Rooms</div>
+        ${rooms.slice(0,15).map(([room,cnt])=>`<span class="room-chip">${room} <strong>${cnt}</strong></span>`).join('')}
+        ${rooms.length>15?`<p style="font-size:12px;color:var(--txt3);margin-top:.5rem">+${rooms.length-15} more rooms used</p>`:''}
+      </div>
+      <div class="card">
+        <div class="card-title">Batch Schedule Fill Rate</div>
+        ${batches}
+      </div>
+    </div>`;
+  }
+  if (tab === 'conflicts') {
+    const conflicts = findConflicts();
+    return `<div class="card">
+      <div class="card-title">${conflicts.length ? conflicts.length + ' Potential Conflict(s) Found' : '✓ No Conflicts Found'}</div>
+      ${conflicts.length ? conflicts.map(c=>`<div class="conflict-item">${c}</div>`).join('') : `<p style="color:var(--green);font-size:13px">All timetable entries look clean — no room or faculty double-bookings detected.</p>`}
+    </div>`;
+  }
+}
+
+function findConflicts() {
+  const conflicts = [];
+  const teacherSlots = {};
+  const roomSlots = {};
+  for (const b of DB.BATCHES) {
+    for (const e of (DB.timetable[b]||[])) {
+      if (e.status !== 'ACTIVE') continue;
+      const tkey = `${e.teacher}|${e.day}|${e.timeSlot}`;
+      if (teacherSlots[tkey]) conflicts.push(`Faculty conflict: ${getTeacherName(e.teacher)} double-booked on ${e.day} ${e.timeSlot} (${teacherSlots[tkey]} and ${b})`);
+      else teacherSlots[tkey] = b;
+      const rkey = `${e.room}|${e.day}|${e.timeSlot}`;
+      if (roomSlots[rkey]) conflicts.push(`Room conflict: Room ${e.room} double-booked on ${e.day} ${e.timeSlot} (${roomSlots[rkey]} and ${b})`);
+      else roomSlots[rkey] = b;
+    }
+  }
+  return conflicts;
+}
+
+/* ===================== FACULTY MY TIMETABLE ===================== */
+function renderMyTimetable() {
+  const el = $('page-my-timetable');
+  const u = currentUser;
+  const all = [];
+  for (const b of DB.BATCHES) for (const e of (DB.timetable[b]||[])) if(e.teacher===u.username) all.push(e);
+  all.sort((a,b)=>DB.DAYS.indexOf(a.day)-DB.DAYS.indexOf(b.day)||DB.SLOTS.indexOf(a.timeSlot)-DB.SLOTS.indexOf(b.timeSlot));
+  const active = all.filter(e=>e.status==='ACTIVE');
+  const batches = [...new Set(active.map(e=>e.batch))].join(', ') || '—';
+  el.innerHTML = `
+    <div class="page-header"><h2>My Timetable</h2><p>Your schedule across all assigned batches</p></div>
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      <div class="stat-card">
+        <div class="stat-label">Active Classes</div>
+        <div class="stat-value" style="color:var(--accent)">${active.length}</div>
+        <div class="stat-sub">This week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Assigned Batches</div>
+        <div class="stat-value">${(u.batches||'').split(',').filter(Boolean).length}</div>
+        <div class="stat-sub">${batches}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cancellations</div>
+        <div class="stat-value" style="color:var(--red)">${all.filter(e=>e.status==='CANCELLED').length}</div>
+        <div class="stat-sub">This week</div>
+      </div>
+    </div>
+    ${!all.length?`<div class="card"><p style="color:var(--txt3)">No classes scheduled yet.</p></div>`:`
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="data-table">
+        <thead><tr><th>Batch</th><th>Day</th><th>Time</th><th>Room</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${all.map(e=>`<tr>
+          <td><span class="badge badge-faculty">${e.batch}</span></td>
+          <td>${e.day.slice(0,3)}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px">${e.timeSlot}</td>
+          <td>${e.room}</td>
+          <td style="font-weight:500">${esc(e.subject)}</td>
+          <td><span class="badge badge-${e.status.toLowerCase()}">${e.status}</span></td>
+          <td>${e.status==='ACTIVE'?`<div style="display:flex;gap:4px">
+            <button class="btn btn-sm btn-danger" onclick="cancelClass('${e.batch}','${e.day}','${e.timeSlot}')">Cancel</button>
+            <button class="btn btn-sm btn-secondary" onclick="openRescheduleModal('${e.batch}','${e.day}','${e.timeSlot}')">Reschedule</button>
+          </div>`:'—'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`}`;
+}
+
+/* ===================== STUDENT VIEW ===================== */
+function renderStudentView() {
+  const el = $('page-student-view');
+  const s = currentUser;
+  const batch = s.batch;
+  el.innerHTML = `
+    <div class="page-header"><h2>My Timetable</h2><p>Batch ${batch} schedule — ${esc(s.name)}</p></div>
+    ${buildTimetableGrid(batch)}
+    <div style="margin-top:1.5rem" class="card card-sm">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;font-size:12.5px">
+        <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:3px;background:var(--accent-bg);border:1px solid var(--accent-border)"></div> Active class</div>
+        <div style="display:flex;align-items:center;gap:6px"><div style="width:12px;height:12px;border-radius:3px;background:var(--red-bg);border:1px solid var(--red-border)"></div> Cancelled</div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="color:var(--txt3)">—</span> No class</div>
+      </div>
+    </div>`;
+}
+
+/* ===================== MODAL ===================== */
+function showModal(html) {
+  $('modal-box').innerHTML = html;
+  $('modal-overlay').style.display = 'flex';
+}
+function closeModal() {
+  $('modal-overlay').style.display = 'none';
+}
+
+/* ===================== TOAST ===================== */
+function showToast(msg, type='success') {
+  const existing = document.getElementById('toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.id = 'toast';
+  t.style.cssText = `position:fixed;bottom:1.5rem;right:1.5rem;background:${type==='error'?'var(--red)':type==='success'?'var(--green)':'var(--accent)'};color:#fff;padding:.7rem 1.1rem;border-radius:9px;font-size:13.5px;font-weight:500;z-index:2000;box-shadow:0 4px 16px rgba(0,0,0,.18);animation:slideIn .2s ease`;
+  t.textContent = msg;
+  document.head.insertAdjacentHTML('beforeend','<style>@keyframes slideIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}</style>');
+  document.body.appendChild(t);
+  setTimeout(()=>t?.remove(), 3000);
+}
+</script>
+</body>
+</html>
